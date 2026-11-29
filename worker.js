@@ -25,7 +25,7 @@ async function load(id,source){
  send('progress',{text:`Chargement WebGPU : ${id} (${choice[0]}) — environ ${Math.ceil(bytes/1e6)} Mo de fichiers modèle.`});
  tokenizer=await AutoTokenizer.from_pretrained(id,{revision});
  try{model=await AutoModelForCausalLM.from_pretrained(id,{revision,device:'webgpu',dtype:choice[0],progress_callback:p=>{if(p.status==='progress')send('progress',{text:`Téléchargement : ${p.file} — ${Math.round(p.progress)} %`,percent:p.progress});else if(p.status==='initiate')send('progress',{text:'Chargement : '+p.file})}});}catch(e){throw Error(message(e)+' — Ce modèle ou sa quantification peut être incompatible avec votre GPU. Essayez GPT-2 Small ou l’API Hugging Face.');}
- send('ready',{dtype:choice[0],id,device:activeDevice});
+ send('ready',{dtype:choice[0],id,device:activeDevice,bytes});
 }
 function nextDistributions(scores,temperature,k=50){
  let max=-Infinity;for(const x of scores){if(Number.isNaN(x)||x===Infinity)throw Error('Logits invalides.');if(x>max)max=x;}
